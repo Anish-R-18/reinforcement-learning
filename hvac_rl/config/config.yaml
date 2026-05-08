@@ -1,0 +1,72 @@
+environment:
+  num_rooms: 4
+  episode_length: 288          # 24 hours at 5-min timesteps
+  timestep_minutes: 5
+  target_temp: 22.0            # Celsius
+  temp_bounds:
+    min: 5.0
+    max: 45.0
+  steps_per_day: 288           # 24 h / 5 min  — used for time_of_day normalization
+  comfort_band: 1.5            # ±°C around target_temp
+
+hvac:
+  max_power_per_room: 3.5      # kW (electrical input)
+  cop_cooling: 3.0             # Coefficient of Performance (cooling)
+  cop_heating: 2.5             # Coefficient of Performance (heating)
+
+thermal:
+  R: 5.0                       # Thermal resistance °C/kW  (τ = R·C ≈ 7.5 h)
+  C: 1.5                       # Thermal capacitance kWh/°C (realistic office room)
+
+reward:
+  cost_weight: 0.5             # Multiplier on energy_cost penalty
+  dr_penalty: 2.0              # Flat penalty per DR-violation timestep
+  solar_bonus_weight: 0.1      # Bonus per kWh of solar actually used
+  vacancy_bonus: 0.1           # Small reward when all rooms empty and HVAC off
+  clip_min: -10.0              # Reward clipping lower bound
+  clip_max: 10.0               # Reward clipping upper bound
+
+observation:
+  temp_center: 20.0            # Subtracted from room/outdoor temps before dividing
+  temp_scale: 10.0             # Divisor for room/outdoor temp normalization
+  outdoor_temp_center: 20.0
+  outdoor_temp_scale: 20.0
+
+grid:
+  base_price: 0.10             # $/kWh  (off-peak)
+  mid_peak_price: 0.18         # $/kWh  (mid-peak)
+  peak_price: 0.28             # $/kWh  (on-peak)
+  peak_hours:
+    start: 17                  # 5 PM
+    end: 21                    # 9 PM
+  mid_peak_hours:
+    start: 9
+    end: 17
+  demand_response_probability: 0.15
+  dr_load_threshold_kw: 8.0   # total HVAC load that triggers DR violation
+
+solar:
+  panel_capacity_kw: 10.0
+  efficiency: 0.18
+  location_lat: 37.7749        # San Francisco latitude
+  cloud_cover_noise_std: 0.15  # std of Gaussian cloud-cover noise
+
+training:
+  total_timesteps: 500000
+  learning_rate: 0.0003
+  batch_size: 256
+  gamma: 0.99
+  seed: 42
+  n_steps: 2048
+  ent_coef: 0.01
+  clip_range: 0.2
+  n_epochs: 10
+  buffer_size: 100000
+  learning_starts: 1000
+  target_update_interval: 500
+  exploration_fraction: 0.1
+  exploration_final_eps: 0.05
+
+evaluation:
+  n_eval_episodes: 20
+  deterministic: true
